@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: auth-app
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    open-in-view: false
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            redirect-uri: "{baseUrl}/login/oauth2/code/google"
+            scope: [email, profile, openid]
+
+          github:
+            client-id: ${GITHUB_CLIENT_ID}
+            client-secret: ${GITHUB_CLIENT_SECRET}
+            redirect-uri: "{baseUrl}/login/oauth2/code/github"
+            scope: [user:email, read:user]
+
+server:
+  forward-headers-strategy: native
+
+logging:
+  level:
+    org.springframework.security: INFO
+
+security:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:auth-app}
+    access-ttl-seconds: 900
+    refresh-ttl-seconds: 604800
+    refresh-token-cookie-name: refreshToken
+    cookie-http-only: true
+    cookie-same-site: lax
+
+app:
+  cors:
+    front-end-url: ${FRONTEND_URL}
+  auth:
+    frontend:
+      success-redirect: ${FRONTEND_URL}/oauth/success
+      failure-redirect: ${FRONTEND_URL}/oauth/failure
